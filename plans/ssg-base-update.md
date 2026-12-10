@@ -2,7 +2,7 @@
 
 ## Goal
 
-Bring farmslicer.com up to date with ssg-base master (`c1faa1f`), adopting what
+Bring farmslicer.com up to date with ssg-base master (`c1faa1f`, then `18c40d7`), adopting what
 fits the site and adapting what clashes. Prepare the repo side of moving hosting
 from Cloudflare Pages to Workers static assets, without breaking the live Pages
 deploy, and write down (not apply) the ops and dashboard steps for the cutover.
@@ -12,8 +12,8 @@ Requested 2026-12-10.
 
 - Worktree `C:\Users\camer\.t3\worktrees\farmslicer.com\ssg-base-update-2918bddcf4e3dcba`,
   branch `ssg-base-update`, from local `master` (`d95c606`). Public repo.
-- Template: `C:\Users\camer\git\Personal Projects\ssg-base` at `c1faa1f`
-  (read only). Its `plans/template-modernization.md`, `image-optimisation.md`,
+- Template: `C:\Users\camer\git\Personal Projects\ssg-base` at `18c40d7`
+  (read only; `18c40d7` is local, not pushed yet). Its `plans/template-modernization.md`, `image-optimisation.md`,
   and `workers-static-assets.md` explain each change.
 - Ops: `C:\Users\camer\git\Personal Projects\ops`, read only here.
 - Checks: `bun run fmt:check`, `typecheck`, `build`, `test`, through `srmctl`.
@@ -58,6 +58,11 @@ Adopted as in the template:
   `public/_headers`, `preview` = `wrangler dev`, `deploy` = `wrangler deploy`,
   `.wrangler/` ignored, the `hosting` Playwright project and
   `tests/hosting.spec.ts` (its `<h1>404</h1>` matches this site's 404 page).
+  As of ssg-base `18c40d7`, `_headers` has no year-long `immutable` rule for
+  `/assets/*`: a `_headers` rule also covers a missing asset's 404, which a
+  page can hit just after a deploy, and the browser would keep it. Assets
+  revalidate with an ETag instead (tested: 304 on `If-None-Match`, and the
+  404 isn't immutable).
 - **CI**: `actions/checkout@v7`, the Playwright report artifact on failure,
   and `--project=hosting`.
 
@@ -97,8 +102,8 @@ site, and why it can't break it:
   "Projects with existing Wrangler file"). They describe a warning, not a
   failure, but only for `wrangler pages deploy`, hence the gate below.
 - `public/_headers` lands in `build/client`, and Pages applies it: the
-  security headers and the year-long `immutable` cache on `/assets/*` go live
-  on Pages too. They're the same headers the `hosting` tests check under
+  security headers go live on Pages too (assets keep the default
+  revalidating cache). They're the same headers the `hosting` tests check under
   `wrangler dev`, and the site embeds nothing they block.
 - `bun run build` now also runs `check-build.ts` and vite-imagetools (sharp).
   The Pages v3 image's default Bun is 1.4.4, the version used here.
@@ -252,9 +257,11 @@ domain. Once the project is gone, a later ops commit drops the `delete:` entry.
        typecheck, build (check passed), Playwright 41/41 (chromium, firefox,
        webkit, hosting), and `wrangler deploy --dry-run` (25 files, no bindings).
 8. [x] Cutover steps written (above).
-9. [ ] **Current:** push `ssg-base-update` for the Pages preview gate (awaiting OK).
-10. [ ] Merge to `master` (awaiting OK; deploys the live site via Pages).
-11. [ ] Cutover steps 1–6 (ops and dashboard; awaiting OK per change).
+9. [x] ssg-base `18c40d7`: dropped the immutable `/assets/*` rule, took the
+       revalidation test.
+10. [ ] **Current:** push `ssg-base-update` for the Pages preview gate (awaiting OK).
+11. [ ] Merge to `master` (awaiting OK; deploys the live site via Pages).
+12. [ ] Cutover steps 1–6 (ops and dashboard; awaiting OK per change).
 
 ## Findings / gotchas
 
@@ -272,6 +279,13 @@ domain. Once the project is gone, a later ops commit drops the `delete:` entry.
   5173; that's a template-wide change, left for ssg-base.
 - The Worker and the Pages project share the name `farmslicer-com`; they're
   separate namespaces (tomsawyerlabs-com had both at once).
+- The headers commit's checks: fmt:check, typecheck, build pass; Playwright
+  40/41 on noook, all hosting tests included. The one failure, and a later
+  rerun's, were webkit dev-server tests timing out with noook at 100% CPU
+  ("Test timeout of 30000ms exceeded"; the snapshot shows the 404 heading did
+  render). On sentinel, chromium, firefox, and hosting pass 29/29; webkit can't
+  launch there ("Host system is missing dependencies to run browsers", system
+  packages not installed). Nothing in this commit reaches the dev server.
 
 ## Open questions
 
