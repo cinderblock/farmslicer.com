@@ -8,8 +8,8 @@ export default {
   async prerender({ getStaticPaths }) {
     return [...getStaticPaths(), "/404"];
   },
-  // Cloudflare Pages answers unknown paths with /404.html and a 404 status
-  // (without it, every unknown path gets the home page with a 200).
+  // Workers static assets answers unknown paths with /404.html and a 404
+  // status ("not_found_handling" in wrangler.jsonc), as Cloudflare Pages does.
   async buildEnd({ reactRouterConfig }) {
     const client = join(reactRouterConfig.buildDirectory, "client");
     renameSync(join(client, "404", "index.html"), join(client, "404.html"));
