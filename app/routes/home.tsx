@@ -1,23 +1,12 @@
-import type { MetaFunction } from "react-router";
-import { SITE } from "../site";
+import { SITE, pageMeta } from "~/site";
+import type { Route } from "./+types/home";
 
-export const meta: MetaFunction = () => {
-  const title = `${SITE.name}: ${SITE.tagline}`;
-  return [
-    { title },
-    { name: "description", content: SITE.description },
-    { tagName: "link", rel: "canonical", href: `${SITE.url}/` },
-    { property: "og:type", content: "website" },
-    { property: "og:url", content: `${SITE.url}/` },
-    { property: "og:title", content: title },
-    { property: "og:description", content: SITE.description },
-    { property: "og:image", content: `${SITE.url}/og.png` },
-    { name: "twitter:card", content: "summary_large_image" },
-    { name: "twitter:title", content: title },
-    { name: "twitter:description", content: SITE.description },
-    { name: "twitter:image", content: `${SITE.url}/og.png` },
-  ];
-};
+export const meta: Route.MetaFunction = () =>
+  pageMeta({
+    title: `${SITE.name}: ${SITE.tagline}`,
+    description: SITE.description,
+    path: "/",
+  });
 
 const FEATURES: { title: string; body: string }[] = [
   {

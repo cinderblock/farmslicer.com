@@ -27,6 +27,27 @@ test.describe("Home Page", () => {
       "href",
       "https://farmslicer.com/",
     );
+    await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute(
+      "content",
+      "FarmSlicer",
+    );
+    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
+      "content",
+      "summary_large_image",
+    );
+  });
+
+  test("serves its icons and social card", async ({ page, request }) => {
+    const hrefs = await page
+      .locator('link[rel="icon"], link[rel="apple-touch-icon"]')
+      .evaluateAll((links) => links.map((l) => l.getAttribute("href")!));
+    expect(hrefs).toHaveLength(3);
+    // og:image is absolute (production URL), so check its path here.
+    for (const href of [...hrefs, "/og.png"]) {
+      const response = await request.get(href);
+      expect(response.status(), href).toBe(200);
+      expect(response.headers()["content-type"], href).toMatch(/^image\//);
+    }
   });
 
   test("links to the source", async ({ page }) => {
