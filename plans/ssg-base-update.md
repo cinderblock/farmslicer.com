@@ -1,0 +1,284 @@
+# farmslicer.com: update to the latest ssg-base
+
+## Goal
+
+Bring farmslicer.com up to date with ssg-base master (`c1faa1f`), adopting what
+fits the site and adapting what clashes. Prepare the repo side of moving hosting
+from Cloudflare Pages to Workers static assets, without breaking the live Pages
+deploy, and write down (not apply) the ops and dashboard steps for the cutover.
+Requested 2026-12-10.
+
+## Environment
+
+- Worktree `C:\Users\camer\.t3\worktrees\farmslicer.com\ssg-base-update-2918bddcf4e3dcba`,
+  branch `ssg-base-update`, from local `master` (`d95c606`). Public repo.
+- Template: `C:\Users\camer\git\Personal Projects\ssg-base` at `c1faa1f`
+  (read only). Its `plans/template-modernization.md`, `image-optimisation.md`,
+  and `workers-static-assets.md` explain each change.
+- Ops: `C:\Users\camer\git\Personal Projects\ops`, read only here.
+- Checks: `bun run fmt:check`, `typecheck`, `build`, `test`, through `srmctl`.
+
+## Decisions already made (don't re-ask)
+
+- Don't change Cloudflare, ops, ssg-base, or the live site. Ask before pushing
+  (pushing `master` deploys the live site through Pages).
+- No business content in this public repo. The dashboard link below uses
+  `<account-id>`, as ssg-base's README does.
+
+## How it deploys today
+
+`ops/cloudflare/config/projects/farmslicer.yaml`: `farmslicer.com` has
+`pages: { repo: cinderblock/farmslicer.com, production_branch: master,
+build_command: bun run build, build_output_dir: build/client }`. That's a
+git-connected Pages project named `farmslicer-com` (ops derives the name from
+the repo: `farmslicer.com` → `farmslicer-com`). It builds every push: `master`
+to production, other branches to previews (no `preview_deployment_setting`, so
+Cloudflare's default, all branches). `www: redirect`; `slicer.farm`,
+`slic3r.farm`, and their `www` hosts redirect through ops redirect rules, which
+the cutover doesn't touch. `.github/workflows/ci.yml` only checks.
+
+## Adopt / adapt / skip
+
+Adopted as in the template:
+
+- **`.gitattributes` `* text=auto eol=lf`** (`6a285ca`). The
+  worktree checked out CRLF and the files are now LF on disk.
+- **Dependencies at latest stable**: react-router 8.5, React 19.3, Vite 8.4,
+  TypeScript 7.0, Playwright 1.64, oxfmt 0.82 (one release past the
+  template's 0.74; no formatting changes), plus vite-imagetools, wrangler, and
+  `@types/bun`.
+- **`scripts/check-build.ts`** after `react-router build`, unchanged.
+- **`pageMeta()`** in `app/site.ts` and typed `Route.MetaFunction`s. The home
+  page keeps its own title (`FarmSlicer: <tagline>`) and gains `og:site_name`
+  and the og:image size.
+- **Vite `resolve.tsconfigPaths`** for the `~/*` alias.
+- **`<Picture>`, `app/images.d.ts`, the `?picture` preset, the `img` CSS
+  rule**, and the `<Picture>` component tests.
+- **Hosting files**: `wrangler.jsonc` (name `farmslicer-com`),
+  `public/_headers`, `preview` = `wrangler dev`, `deploy` = `wrangler deploy`,
+  `.wrangler/` ignored, the `hosting` Playwright project and
+  `tests/hosting.spec.ts` (its `<h1>404</h1>` matches this site's 404 page).
+- **CI**: `actions/checkout@v7`, the Playwright report artifact on failure,
+  and `--project=hosting`.
+
+Adapted:
+
+- **Theme color**: the template's light/dark pair, with this site's own
+  backgrounds (`#f6f8fc` light, `#1a1a2e` dark) instead of one `#1a1a2e`.
+- **`scripts/icons.ts`**: without the template's social-card example output.
+  Its square apple-touch-icon trick targets `#bg`, which here is the gradient,
+  not the tile, so it flattens `:root > rect` instead. PNGs regenerated and
+  compared by eye with the old resvg renders: the same images.
+- **Picture tests**: the template's home-page `<Picture>` test is dropped (the
+  site has no such image).
+- **CI comment and README Deployment**: say Pages today, Workers after the
+  cutover, rather than the template's Workers-only text.
+- **`react-router.config.ts` comment**: names both hosts.
+- **Vite `server`** keeps the site's `host: 0.0.0.0` and `allowedHosts`.
+
+Skipped:
+
+- **The template's home page and social-card image**: placeholder content.
+- **`<Picture>` on existing images**: the site has no raster images in pages.
+  The only `<img>` is the SVG logo, which has `width` and `height`, and the
+  build check passes. Nothing to convert.
+- **`public/icon-192.png`**: not in the template, and nothing references it
+  (no manifest). Left alone; delete it or add a manifest separately.
+- **Ports 5173 / 4173**: kept as the template has them (see Findings).
+
+## Merging before the cutover is safe
+
+Merging to `master` makes Pages build the new code. What changes on the live
+site, and why it can't break it:
+
+- `wrangler.jsonc` has no `pages_build_output_dir`. Cloudflare's docs say
+  such a file is for local development only and Pages doesn't use it as
+  config (https://developers.cloudflare.com/pages/functions/wrangler-configuration/,
+  "Projects with existing Wrangler file"). They describe a warning, not a
+  failure, but only for `wrangler pages deploy`, hence the gate below.
+- `public/_headers` lands in `build/client`, and Pages applies it: the
+  security headers and the year-long `immutable` cache on `/assets/*` go live
+  on Pages too. They're the same headers the `hosting` tests check under
+  `wrangler dev`, and the site embeds nothing they block.
+- `bun run build` now also runs `check-build.ts` and vite-imagetools (sharp).
+  The Pages v3 image's default Bun is 1.4.4, the version used here.
+- **Gate:** push `ssg-base-update` first (not `master`). Pages builds it as a
+  preview (`https://ssg-base-update.farmslicer-com.pages.dev`); merge only if
+  that build succeeds and the preview serves `/` 200, `/nonexistent-page` 404,
+  and the `_headers` headers.
+
+## Cutover to Workers static assets (not applied)
+
+Precedent: tomsawyerlabs.com moved from Pages to a Worker the same way (ops
+`9d50620a` provisioned the worker on a staging hostname, `fc4d2ef1` moved the
+apex and tombstoned the Pages project). Ops sync applies deletes before
+creates, so the Pages CNAME goes before the Worker custom domain is attached
+(a gap of seconds).
+
+### 1. Ops: provision the Worker (no traffic moves)
+
+In `cloudflare/config/projects/farmslicer.yaml`, after the `farmslicer.com`
+entry:
+
+```diff
+     - source: 'www.slic3r.farm/*'
+       target: 'https://slicer.farm${1}'
++
++# The site's next host: an assets-only Worker (wrangler.jsonc in
++# cinderblock/farmslicer.com), built and deployed by Workers Builds from that
++# repo. ops provisions the empty worker; farmslicer.com moves here from Pages
++# in a later change.
++- worker:
++    name: farmslicer-com
++    external: true
++    provision: true
++
+ # Public demo (plans/demo.md in the FarmSlicer repo): where it runs isn't
+```
+
+Applied by the ops push (its pre-push dry run should show one create: worker
+`farmslicer-com`). The worker answers 503 until its first deploy, and has no
+hostname, so nobody sees it.
+
+### 2. GitHub app access
+
+Already in place: Pages builds this repo through the same **Cloudflare Workers
+and Pages** app. Nothing to do.
+
+### 3. Dashboard: connect Workers Builds
+
+`https://dash.cloudflare.com/<account-id>/workers/services/view/farmslicer-com/production/settings`,
+then **Build**, then **Connect**:
+
+| Setting                                        | Value                                       |
+| ---------------------------------------------- | ------------------------------------------- |
+| Git account                                    | `cinderblock`                               |
+| Repository                                     | `farmslicer.com`                            |
+| Production branch                              | `master`                                    |
+| Disable builds                                 | off                                         |
+| Build command                                  | `bun run build`                             |
+| Deploy command                                 | `bunx wrangler deploy`                      |
+| Previews Base tab: Builds for Preview branches | on                                          |
+| Previews Base tab: Preview command             | `bunx wrangler preview`                     |
+| Advanced: Path (root directory)                | `/`                                         |
+| Advanced: API token (dropdown)                 | the account's existing Workers Builds token |
+| Advanced: Variables                            | none                                        |
+| Advanced: Build caching                        | on                                          |
+
+Set the Previews Base settings before any branch builds: a branch's Preview
+copies them on its first build and keeps them.
+
+### 4. First Worker deploy, checked before traffic moves
+
+Connecting doesn't build. The next push to `master` (merging this branch, once
+the gate above passes) builds on both Pages (live) and Workers Builds
+(the Worker, still without a hostname). Check it with the ops builds CLI
+(`bun builds farmslicer-com` in `ops/cloudflare`) and the commit's
+`Workers Builds: farmslicer-com` check run. To see it serve, push any branch:
+its Preview URL (`<branch>-farmslicer-com.<subdomain>.workers.dev`) is in the
+deploy log; check `/` 200, `/nonexistent-page` 404, and the headers there.
+
+### 5. Ops: move farmslicer.com to the Worker
+
+```diff
+ # FarmSlicer: open-source slicer and print-farm manager
+ # (github.com/cinderblock/FarmSlicer)
+-# Canonical: farmslicer.com, the project site (Cloudflare Pages, repo
+-# cinderblock/farmslicer.com). slicer.farm redirects there, and slic3r.farm
+-# redirects to slicer.farm.
++# Canonical: farmslicer.com, the project site (repo cinderblock/farmslicer.com),
++# served by the farmslicer-com Worker (Workers static assets) and built and
++# deployed by Workers Builds from that repo; ops provisions the empty worker and
++# attaches the hostname. slicer.farm redirects there, and slic3r.farm redirects
++# to slicer.farm.
+
+ - domain: farmslicer.com
+-  pages:
+-    repo: cinderblock/farmslicer.com
+-    production_branch: master
+-    build_command: bun run build
+-    build_output_dir: build/client
++  worker:
++    name: farmslicer-com
++    external: true
++    provision: true
+   www: redirect
+   # Objects, not the string shorthand: slic3r.farm's target isn't this domain.
+   redirects:
+@@
+     - source: 'www.slic3r.farm/*'
+       target: 'https://slicer.farm${1}'
+-
+-# The site's next host: an assets-only Worker (wrangler.jsonc in
+-# cinderblock/farmslicer.com), built and deployed by Workers Builds from that
+-# repo. ops provisions the empty worker; farmslicer.com moves here from Pages
+-# in a later change.
+-- worker:
+-    name: farmslicer-com
+-    external: true
+-    provision: true
++
++# The old site's Pages project, replaced by the farmslicer-com Worker above.
++# Drop this entry once it's gone.
++- delete:
++    pages-project: [farmslicer-com]
+
+ # Public demo (plans/demo.md in the FarmSlicer repo): where it runs isn't
+```
+
+The pre-push dry run should list deletes of the `farmslicer-com` Pages domain,
+its `farmslicer.com` CNAME, and the Pages project (tombstoned, so pushed with
+`ALLOW_DELETES=1` after reading them), and one create: the Worker custom
+domain. Once the project is gone, a later ops commit drops the `delete:` entry.
+
+### 6. Verify, then update this repo
+
+- `https://farmslicer.com/` 200 with the `_headers` headers;
+  `/nonexistent-page` 404 with the not-found page; `/index.html` 307 to `/`
+  (Workers; Pages answered 308), `https://www.farmslicer.com/` and
+  `https://slicer.farm/` still redirect.
+- In this repo: README "Deployment" and the CI comment say Workers only;
+  `bun run deploy` now has a Worker.
+
+## Plan / steps
+
+1. [x] `.gitattributes` and an LF checkout.
+2. [x] Dependencies to latest.
+3. [x] Build check (`scripts/check-build.ts`).
+4. [x] Meta: `pageMeta()`, typed `Route.MetaFunction`, theme colours.
+5. [x] Image pipeline (`<Picture>`, vite-imagetools, check).
+6. [x] Icons script.
+7. [x] Hosting files, hosting tests, CI, README. All checks pass: fmt:check,
+       typecheck, build (check passed), Playwright 41/41 (chromium, firefox,
+       webkit, hosting), and `wrangler deploy --dry-run` (25 files, no bindings).
+8. [x] Cutover steps written (above).
+9. [ ] **Current:** push `ssg-base-update` for the Pages preview gate (awaiting OK).
+10. [ ] Merge to `master` (awaiting OK; deploys the live site via Pages).
+11. [ ] Cutover steps 1–6 (ops and dashboard; awaiting OK per change).
+
+## Findings / gotchas
+
+- The worktree checked out every file CRLF (`core.autocrlf=true`, no
+  `.gitattributes`). After adding it, `git rm -r --cached . && git reset --hard`
+  (clean worktree) rewrote them LF.
+- The template's `scripts/icons.ts` square trick (`#bg { rx: 0 }`) left the
+  apple-touch-icon with transparent rounded corners here, because this
+  favicon's `#bg` is the gradient. Fixed with `:root > rect`.
+- Test ports collide with sibling sessions: every ssg-base site uses 5173 (dev)
+  and 4173 (preview), and Playwright's `reuseExistingServer` (on outside CI)
+  silently tests whatever already listens there. Another session held 4173
+  during this work. Checks here ran with `CI=1` (no reuse; a taken port fails
+  loudly) and `--retries=0`. The user's rules also say dev servers shouldn't use
+  5173; that's a template-wide change, left for ssg-base.
+- The Worker and the Pages project share the name `farmslicer-com`; they're
+  separate namespaces (tomsawyerlabs-com had both at once).
+
+## Open questions
+
+1. Push `ssg-base-update` to GitHub so Pages builds the preview gate?
+   (Recommended: yes. Pages preview builds are free; GitHub CI doesn't run on a
+   branch push, only on a PR or `master`.)
+2. Then merge to `master` (deploys the live site through Pages)?
+   (Recommended: yes, once the preview passes.)
+3. The cutover (ops steps 1 and 5, dashboard step 3): go ahead with it, change
+   by change, after the merge? (Recommended: yes; staged above.)
