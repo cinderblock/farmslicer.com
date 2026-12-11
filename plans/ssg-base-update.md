@@ -261,8 +261,9 @@ domain. Once the project is gone, a later ops commit drops the `delete:` entry.
        revalidation test.
 10. [x] Pushed `ssg-base-update` (approved 2026-12-10). Pages built `cdf8587`
         as a preview and the gate passed (see Findings).
-11. [ ] **Current:** merge to `master` (awaiting OK; deploys the live site via Pages).
-12. [ ] Cutover steps 1–6 (ops and dashboard; awaiting OK per change).
+11. [x] Merged to `master` as a fast-forward (approved 2026-12-10); Pages
+        deploys the live site from it.
+12. [ ] **Current:** cutover steps 1–6 (ops and dashboard; awaiting OK per change).
 
 ## Findings / gotchas
 
@@ -302,7 +303,6 @@ domain. Once the project is gone, a later ops commit drops the `delete:` entry.
 
 1. ~~Push `ssg-base-update` for the preview gate?~~ Approved and done
    2026-12-10; the gate passed.
-2. Then merge to `master` (deploys the live site through Pages)?
-   (Recommended: yes, once the preview passes.)
+2. ~~Then merge to `master`?~~ Approved and merged 2026-12-10.
 3. The cutover (ops steps 1 and 5, dashboard step 3): go ahead with it, change
    by change, after the merge? (Recommended: yes; staged above.)
