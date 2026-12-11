@@ -120,7 +120,11 @@ apex and tombstoned the Pages project). Ops sync applies deletes before
 creates, so the Pages CNAME goes before the Worker custom domain is attached
 (a gap of seconds).
 
-### 1. Ops: provision the Worker (no traffic moves)
+### 1. Ops: provision the Worker (no traffic moves) ✅ done
+
+Applied 2026-12-10 7:20 PM PST (03:20Z) as ops `3fae9f35` (approved): CI
+"Created worker: farmslicer-com", verify 0 to change. farmslicer.com still
+answers 200 from Pages.
 
 In `cloudflare/config/projects/farmslicer.yaml`, after the `farmslicer.com`
 entry:
@@ -155,20 +159,20 @@ and Pages** app. Nothing to do.
 `https://dash.cloudflare.com/<account-id>/workers/services/view/farmslicer-com/production/settings`,
 then **Build**, then **Connect**:
 
-| Setting                                        | Value                                       |
-| ---------------------------------------------- | ------------------------------------------- |
-| Git account                                    | `cinderblock`                               |
-| Repository                                     | `farmslicer.com`                            |
-| Production branch                              | `master`                                    |
-| Disable builds                                 | off                                         |
-| Build command                                  | `bun run build`                             |
-| Deploy command                                 | `bunx wrangler deploy`                      |
-| Previews Base tab: Builds for Preview branches | on                                          |
-| Previews Base tab: Preview command             | `bunx wrangler preview`                     |
-| Advanced: Path (root directory)                | `/`                                         |
-| Advanced: API token (dropdown)                 | the account's existing Workers Builds token |
-| Advanced: Variables                            | none                                        |
-| Advanced: Build caching                        | on                                          |
+| Setting                                        | Value                               |
+| ---------------------------------------------- | ----------------------------------- |
+| Git account                                    | `cinderblock`                       |
+| Repository                                     | `farmslicer.com`                    |
+| Production branch                              | `master`                            |
+| Disable builds                                 | off                                 |
+| Build command                                  | `bun run build`                     |
+| Deploy command                                 | `bunx wrangler deploy`              |
+| Previews Base tab: Builds for Preview branches | on                                  |
+| Previews Base tab: Preview command             | `bunx wrangler preview`             |
+| Advanced: Path (root directory)                | `/`                                 |
+| Advanced: API token (dropdown)                 | `Workers Builds - 2026-09-23 01:27` |
+| Advanced: Variables                            | none                                |
+| Advanced: Build caching                        | on                                  |
 
 Set the Previews Base settings before any branch builds: a branch's Preview
 copies them on its first build and keeps them.
@@ -263,7 +267,7 @@ domain. Once the project is gone, a later ops commit drops the `delete:` entry.
         as a preview and the gate passed (see Findings).
 11. [x] Merged to `master` as a fast-forward (approved 2026-12-10); Pages
         deploys the live site from it.
-12. [ ] **Current:** cutover steps 1–6 (ops and dashboard; awaiting OK per change).
+12. [ ] **Current:** cutover (step 1 done; next: step 3, dashboard) steps 1–6 (ops and dashboard; awaiting OK per change).
 
 ## Findings / gotchas
 
