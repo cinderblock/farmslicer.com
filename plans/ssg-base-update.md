@@ -298,6 +298,18 @@ domain. Once the project is gone, a later ops commit drops the `delete:` entry.
   `If-None-Match`; a missing asset is 404 with `no-store`. So Pages ignores
   `wrangler.jsonc` in Git builds, and the build (with `check-build.ts` and
   sharp) passes there.
+- Live, 2026-12-10 7:12 PM PST (03:12Z), `71e6be9` on `master`: the Pages
+  check reported only the branch preview at first (both refs were pushed
+  together); production followed within a minute. `https://farmslicer.com/`
+  200 with og:site_name, both theme colours and the security headers;
+  `/nonexistent-page` 404; `/index.html` 308 to `/`; an asset 304 on
+  `If-None-Match`; a missing asset 404 with `no-store`. GitHub CI on `master`
+  passed (run 48703899376).
+- On `farmslicer.com` (not on `pages.dev`) assets answer
+  `Cache-Control: public, max-age=14400, must-revalidate`, not `max-age=0`:
+  the zone's Browser Cache TTL (4 hours, not set in ops) raises it. Harmless
+  for content-hashed files, and a missing asset's 404 stays `no-store`, so it
+  doesn't bring back the pinned-404 problem ssg-base `18c40d7` fixed.
 
 ## Open questions
 
