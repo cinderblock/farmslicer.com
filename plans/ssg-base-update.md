@@ -259,8 +259,9 @@ domain. Once the project is gone, a later ops commit drops the `delete:` entry.
 8. [x] Cutover steps written (above).
 9. [x] ssg-base `18c40d7`: dropped the immutable `/assets/*` rule, took the
        revalidation test.
-10. [ ] **Current:** push `ssg-base-update` for the Pages preview gate (awaiting OK).
-11. [ ] Merge to `master` (awaiting OK; deploys the live site via Pages).
+10. [x] Pushed `ssg-base-update` (approved 2026-12-10). Pages built `cdf8587`
+        as a preview and the gate passed (see Findings).
+11. [ ] **Current:** merge to `master` (awaiting OK; deploys the live site via Pages).
 12. [ ] Cutover steps 1–6 (ops and dashboard; awaiting OK per change).
 
 ## Findings / gotchas
@@ -286,12 +287,21 @@ domain. Once the project is gone, a later ops commit drops the `delete:` entry.
   render). On sentinel, chromium, firefox, and hosting pass 29/29; webkit can't
   launch there ("Host system is missing dependencies to run browsers", system
   packages not installed). Nothing in this commit reaches the dev server.
+- Preview gate, 2026-12-10 5:09 PM PST (01:09Z): Pages built `cdf8587`
+  ("Deploy successful",
+  https://ssg-base-update.farmslicer-com.pages.dev). Probed: `/` 200 with
+  og:site_name and both theme colours; `/nonexistent-page` 404 with
+  `<h1>404</h1>`; `/index.html` 308 to `/`; favicon, og.png and
+  apple-touch-icon 200; the `_headers` security headers present; an asset
+  answers `max-age=0, must-revalidate` with an ETag and 304 on
+  `If-None-Match`; a missing asset is 404 with `no-store`. So Pages ignores
+  `wrangler.jsonc` in Git builds, and the build (with `check-build.ts` and
+  sharp) passes there.
 
 ## Open questions
 
-1. Push `ssg-base-update` to GitHub so Pages builds the preview gate?
-   (Recommended: yes. Pages preview builds are free; GitHub CI doesn't run on a
-   branch push, only on a PR or `master`.)
+1. ~~Push `ssg-base-update` for the preview gate?~~ Approved and done
+   2026-12-10; the gate passed.
 2. Then merge to `master` (deploys the live site through Pages)?
    (Recommended: yes, once the preview passes.)
 3. The cutover (ops steps 1 and 5, dashboard step 3): go ahead with it, change
