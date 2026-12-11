@@ -267,7 +267,11 @@ domain. Once the project is gone, a later ops commit drops the `delete:` entry.
         as a preview and the gate passed (see Findings).
 11. [x] Merged to `master` as a fast-forward (approved 2026-12-10); Pages
         deploys the live site from it.
-12. [ ] **Current:** cutover (step 1 done; next: step 3, dashboard) steps 1–6 (ops and dashboard; awaiting OK per change).
+12. [ ] **Current:** cutover steps 1–6. Step 1 (ops `3fae9f35`) and step 3
+        (Workers Builds connected 2026-12-11, trigger read back from the API:
+        `master`, `bun run build`, `bunx wrangler deploy`, root `/`, token
+        `Workers Builds - 2026-09-23 01:27`, caching on) are done. Next: step 4,
+        a branch push for a Worker Preview, then a `master` push (awaiting OK).
 
 ## Findings / gotchas
 
