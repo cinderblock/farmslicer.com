@@ -318,6 +318,13 @@ domain. Once the project is gone, a later ops commit drops the `delete:` entry.
   the zone's Browser Cache TTL (4 hours, not set in ops) raises it. Harmless
   for content-hashed files, and a missing asset's 404 stays `no-store`, so it
   doesn't bring back the pinned-404 problem ssg-base `18c40d7` fixed.
+- First Worker Preview build, 2026-12-11 (`0c667cc` on `ssg-base-update`,
+  build 610ca964): build and the build check passed on Workers Builds, and
+  `wrangler preview` uploaded 23 files, but "This Preview deployment has no
+  active URLs": `preview_urls: true` in `wrangler.jsonc` only reaches the
+  Worker with a `wrangler deploy`, and the provisioned Worker has never had
+  one. The first `master` build (step 4) sets it; later branch pushes then get
+  a Preview URL.
 
 ## Open questions
 
