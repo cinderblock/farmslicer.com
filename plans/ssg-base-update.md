@@ -240,6 +240,13 @@ its `farmslicer.com` CNAME, and the Pages project (tombstoned, so pushed with
 `ALLOW_DELETES=1` after reading them), and one create: the Worker custom
 domain. Once the project is gone, a later ops commit drops the `delete:` entry.
 
+Staged 2026-12-13 as ops `16ed4f38` (local only, branch `farmslicer-cutover`
+in `C:/Users/camer/.t3/worktrees/ops/farmslicer-worker`, on `origin/master`
+`dd55ace6`). Dry run: "1 to create, 0 to update, 3 to delete": `+
+worker-domain:farmslicer-com:farmslicer.com`; `- farmslicer-com` (Pages
+project), `- farmslicer.com -> farmslicer-com.pages.dev` (Pages domain),
+`- CNAME farmslicer.com -> farmslicer-com.pages.dev`. Awaiting OK to push.
+
 ### 6. Verify, then update this repo
 
 - `https://farmslicer.com/` 200 with the `_headers` headers;
