@@ -245,9 +245,16 @@ in `C:/Users/camer/.t3/worktrees/ops/farmslicer-worker`, on `origin/master`
 `dd55ace6`). Dry run: "1 to create, 0 to update, 3 to delete": `+
 worker-domain:farmslicer-com:farmslicer.com`; `- farmslicer-com` (Pages
 project), `- farmslicer.com -> farmslicer-com.pages.dev` (Pages domain),
-`- CNAME farmslicer.com -> farmslicer-com.pages.dev`. Awaiting OK to push.
+`- CNAME farmslicer.com -> farmslicer-com.pages.dev`.
 
-### 6. Verify, then update this repo
+Applied 2026-12-13 (approved) as ops `ad2b6f87` (rebased; pushed with
+`ALLOW_DELETES=1`, same dry run in the pre-push hook). Cloudflare run
+49180944421 created the Worker domain and deleted the Pages domain and CNAME,
+but the Pages project delete failed (see Findings), so the run failed and
+`farmslicer-com` (Pages) still exists. A rerun deletes it (awaiting OK: the ops
+repo is private, so a rerun is paid Actions time).
+
+### 6. Verify, then update this repo ✅ verified 2026-12-13
 
 - `https://farmslicer.com/` 200 with the `_headers` headers;
   `/nonexistent-page` 404 with the not-found page; `/index.html` 307 to `/`
@@ -279,8 +286,10 @@ project), `- farmslicer.com -> farmslicer-com.pages.dev` (Pages domain),
         `master`, `bun run build`, `bunx wrangler deploy`, root `/`, token
         `Workers Builds - 2026-09-23 01:27`, caching on) and step 4 (first
         `master` deploy `3e476ca`, probes on the Preview and production
-        version URLs, 2026-12-13) are done. Next: step 5, the ops change,
-        staged and dry-run, awaiting OK.
+        version URLs, 2026-12-13) are done. Step 5 (ops `ad2b6f87`): traffic is
+        on the Worker; the Pages project delete failed and needs a CI rerun
+        (awaiting OK). Step 6: live probes pass; README, CI and config
+        comments updated on `ssg-base-update`, pushing to `master` awaits OK.
 
 ## Findings / gotchas
 
@@ -355,11 +364,31 @@ project), `- farmslicer.com -> farmslicer-com.pages.dev` (Pages domain),
   `max-age=0, must-revalidate`, `/index.html` 307. So it's the `wrangler
   preview` (open beta) serving path, not this repo; the custom domain will
   serve the production version.
+- Ops applies the `- delete: pages-project` before the Pages domain delete in
+  the same run, and Cloudflare refuses: "Failed to delete farmslicer-com: 400
+  ... code 8000028 ... To delete your project, you must first delete all
+  custom domains associated with your pro[ject]". The domain and CNAME deletes
+  and the Worker domain create then succeeded, so traffic moved; only the
+  project survived, and sync-verify failed on it ("1 to delete"). An ops
+  ordering bug (pages-domain deletes should run before pages-project deletes);
+  tomsawyerlabs-com probably dodged it by deleting in a later commit.
+- Live on the Worker, 2026-12-13 4:00 PM PST (00:00Z): `https://farmslicer.com/`
+  200 with og:site_name, both theme colours, and the `_headers` headers;
+  `/nonexistent-page` 404 with `<h1>404</h1>`; `/index.html` 307 to `/` (the
+  Workers answer; Pages gave 308); an asset 304 on `If-None-Match` and
+  `max-age=0, must-revalidate` (the zone's 4-hour Browser Cache TTL no longer
+  shows); a missing asset 404 with `max-age=0, must-revalidate`; www,
+  slicer.farm, and slic3r.farm 301 as before.
 
 ## Open questions
 
 1. ~~Push `ssg-base-update` for the preview gate?~~ Approved and done
    2026-12-10; the gate passed.
 2. ~~Then merge to `master`?~~ Approved and merged 2026-12-10.
-3. The cutover (ops steps 1 and 5, dashboard step 3): go ahead with it, change
-   by change, after the merge? (Recommended: yes; staged above.)
+3. ~~The cutover (ops steps 1 and 5, dashboard step 3)?~~ Approved change by
+   change and applied 2026-12-11 to 2026-12-13, except the Pages project
+   delete.
+4. Rerun ops Cloudflare run 49180944421 to delete the `farmslicer-com` Pages
+   project? (Recommended: yes; only that delete is left.)
+5. Push the README, CI and config comment commit to `master`? (Recommended:
+   yes; comments and docs only, the site is unchanged.)
