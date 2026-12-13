@@ -1,8 +1,8 @@
 name: CI
 
-# Deployment is handled by Cloudflare (Pages today, Workers Builds after the
-# cutover; see "Deployment" in the README), which builds and deploys each
-# push. This workflow just keeps the code honest, and deploys nothing.
+# Deployment is handled by Cloudflare Workers Builds (see "Deployment" in the
+# README), which builds and deploys each push. This workflow just keeps the
+# code honest, and deploys nothing.
 
 on:
   push:
