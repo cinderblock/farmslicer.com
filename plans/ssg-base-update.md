@@ -270,8 +270,9 @@ domain. Once the project is gone, a later ops commit drops the `delete:` entry.
 12. [ ] **Current:** cutover steps 1–6. Step 1 (ops `3fae9f35`) and step 3
         (Workers Builds connected 2026-12-11, trigger read back from the API:
         `master`, `bun run build`, `bunx wrangler deploy`, root `/`, token
-        `Workers Builds - 2026-09-23 01:27`, caching on) are done. Next: step 4,
-        a branch push for a Worker Preview, then a `master` push (awaiting OK).
+        `Workers Builds - 2026-09-23 01:27`, caching on) are done. Step 4: the
+        first `master` deploy is done (`3e476ca`, 2026-12-13); next, a branch
+        push for a Worker Preview URL and the probes there.
 
 ## Findings / gotchas
 
@@ -325,6 +326,14 @@ domain. Once the project is gone, a later ops commit drops the `delete:` entry.
   Worker with a `wrangler deploy`, and the provisioned Worker has never had
   one. The first `master` build (step 4) sets it; later branch pushes then get
   a Preview URL.
+- First Worker deploy, 2026-12-13 3:07 PM PST (23:07Z), `3e476ca` on `master`
+  (approved; plan-only commits), build a72cdbea: `bunx wrangler deploy`
+  uploaded the Worker ("No targets deployed", as expected with no hostname and
+  `workers_dev: false`), version c5dfbddc. wrangler warned the Worker "was last
+  updated via the script API" (ops' empty provision); expected once. Pages, CI,
+  and the Workers Builds check all passed; `https://farmslicer.com/` still 200
+  from Pages. Pushing the same SHA to `ssg-base-update` started no second
+  build, so the Preview needs a new branch commit.
 
 ## Open questions
 
