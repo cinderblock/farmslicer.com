@@ -270,9 +270,10 @@ domain. Once the project is gone, a later ops commit drops the `delete:` entry.
 12. [ ] **Current:** cutover steps 1–6. Step 1 (ops `3fae9f35`) and step 3
         (Workers Builds connected 2026-12-11, trigger read back from the API:
         `master`, `bun run build`, `bunx wrangler deploy`, root `/`, token
-        `Workers Builds - 2026-09-23 01:27`, caching on) are done. Step 4: the
-        first `master` deploy is done (`3e476ca`, 2026-12-13); next, a branch
-        push for a Worker Preview URL and the probes there.
+        `Workers Builds - 2026-09-23 01:27`, caching on) and step 4 (first
+        `master` deploy `3e476ca`, probes on the Preview and production
+        version URLs, 2026-12-13) are done. Next: step 5, the ops change,
+        staged and dry-run, awaiting OK.
 
 ## Findings / gotchas
 
@@ -334,6 +335,19 @@ domain. Once the project is gone, a later ops commit drops the `delete:` entry.
   and the Workers Builds check all passed; `https://farmslicer.com/` still 200
   from Pages. Pushing the same SHA to `ssg-base-update` started no second
   build, so the Preview needs a new branch commit.
+- Worker Preview, `14c4709` on `ssg-base-update` (build 2526fc5f):
+  https://ssg-base-update-farmslicer-com.isozilla.workers.dev. `/` 200 with
+  og:site_name, both theme colours and the `_headers` headers; `/index.html`
+  307 to `/`; icons 200; an asset `max-age=0, must-revalidate` with an ETag
+  and 304 on `If-None-Match`. But unknown paths get a bare 9-byte
+  `Not found` (404, `text/html`), not the site's 404 page, although the
+  Preview deployment's config (read from the Previews API) says
+  `not_found_handling: "404-page"`. The production version's own URL
+  (https://c5dfbddc-farmslicer-com.isozilla.workers.dev) does it right:
+  `/nonexistent-page` 404 with `<h1>404</h1>`, a missing asset 404 with
+  `max-age=0, must-revalidate`, `/index.html` 307. So it's the `wrangler
+  preview` (open beta) serving path, not this repo; the custom domain will
+  serve the production version.
 
 ## Open questions
 
