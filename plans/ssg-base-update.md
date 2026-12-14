@@ -251,8 +251,11 @@ Applied 2026-12-13 (approved) as ops `ad2b6f87` (rebased; pushed with
 `ALLOW_DELETES=1`, same dry run in the pre-push hook). Cloudflare run
 49180944421 created the Worker domain and deleted the Pages domain and CNAME,
 but the Pages project delete failed (see Findings), so the run failed and
-`farmslicer-com` (Pages) still exists. A rerun deletes it (awaiting OK: the ops
-repo is private, so a rerun is paid Actions time).
+`farmslicer-com` (Pages) still exists. No rerun was needed: the next ops push
+(another session's `f072ac95`, Cloudflare run 49181022404) deleted the project
+("Deleted pages-project: farmslicer-com"), and its sync-verify found 0 changes.
+Ops `b106ab46` (local) drops the tombstone, and `56154513` logs the ordering
+bug in ops `ISSUES.md`; pushing them awaits OK.
 
 ### 6. Verify, then update this repo ✅ verified 2026-12-13
 
@@ -281,15 +284,17 @@ repo is private, so a rerun is paid Actions time).
         as a preview and the gate passed (see Findings).
 11. [x] Merged to `master` as a fast-forward (approved 2026-12-10); Pages
         deploys the live site from it.
-12. [ ] **Current:** cutover steps 1–6. Step 1 (ops `3fae9f35`) and step 3
+12. [x] Cutover steps 1–6. Step 1 (ops `3fae9f35`) and step 3
         (Workers Builds connected 2026-12-11, trigger read back from the API:
         `master`, `bun run build`, `bunx wrangler deploy`, root `/`, token
         `Workers Builds - 2026-09-23 01:27`, caching on) and step 4 (first
         `master` deploy `3e476ca`, probes on the Preview and production
-        version URLs, 2026-12-13) are done. Step 5 (ops `ad2b6f87`): traffic is
-        on the Worker; the Pages project delete failed and needs a CI rerun
-        (awaiting OK). Step 6: live probes pass; README, CI and config
-        comments updated on `ssg-base-update`, pushing to `master` awaits OK.
+        version URLs, 2026-12-13), step 5 (ops `ad2b6f87`; the Pages project
+        went in the next sync) and step 6 (live probes pass; docs `a2988c3`
+        on `master` `8372699`, Workers Builds 1646d262 and CI passed) are
+        done.
+13. [ ] **Current:** push ops `b106ab46` (drop the tombstone) and `56154513`
+        (ISSUES entry), and this plan to `master` (awaiting OK).
 
 ## Findings / gotchas
 
@@ -388,7 +393,8 @@ repo is private, so a rerun is paid Actions time).
 3. ~~The cutover (ops steps 1 and 5, dashboard step 3)?~~ Approved change by
    change and applied 2026-12-11 to 2026-12-13, except the Pages project
    delete.
-4. Rerun ops Cloudflare run 49180944421 to delete the `farmslicer-com` Pages
-   project? (Recommended: yes; only that delete is left.)
-5. Push the README, CI and config comment commit to `master`? (Recommended:
-   yes; comments and docs only, the site is unchanged.)
+4. ~~Rerun ops Cloudflare run 49180944421?~~ Approved, then not needed: the
+   next ops sync deleted the project.
+5. ~~Push the docs commit to `master`?~~ Approved and pushed (`8372699`).
+6. Push ops `b106ab46` and `56154513`, and this plan to `master`?
+   (Recommended: yes; no Cloudflare changes, the site is unchanged.)
