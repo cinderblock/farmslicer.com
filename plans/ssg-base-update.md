@@ -254,8 +254,8 @@ but the Pages project delete failed (see Findings), so the run failed and
 `farmslicer-com` (Pages) still exists. No rerun was needed: the next ops push
 (another session's `f072ac95`, Cloudflare run 49181022404) deleted the project
 ("Deleted pages-project: farmslicer-com"), and its sync-verify found 0 changes.
-Ops `b106ab46` (local) drops the tombstone, and `56154513` logs the ordering
-bug in ops `ISSUES.md`; pushing them awaits OK.
+Ops `05b7c21b` dropped the tombstone, and `30ca0743` logs the ordering bug in
+ops `ISSUES.md`.
 
 ### 6. Verify, then update this repo ✅ verified 2026-12-13
 
@@ -293,8 +293,10 @@ bug in ops `ISSUES.md`; pushing them awaits OK.
         went in the next sync) and step 6 (live probes pass; docs `a2988c3`
         on `master` `8372699`, Workers Builds 1646d262 and CI passed) are
         done.
-13. [ ] **Current:** push ops `b106ab46` (drop the tombstone) and `56154513`
-        (ISSUES entry), and this plan to `master` (awaiting OK).
+13. [x] Pushed (approved 2026-12-13) ops `05b7c21b` (drop the tombstone; dry
+        run 0 changes, Cloudflare run 49183829437 passed) and `30ca0743`
+        (ISSUES entry), and the plan to `master` (`c908c3d`, Workers Builds
+        and CI passed).
 
 ## Findings / gotchas
 
@@ -396,5 +398,5 @@ bug in ops `ISSUES.md`; pushing them awaits OK.
 4. ~~Rerun ops Cloudflare run 49180944421?~~ Approved, then not needed: the
    next ops sync deleted the project.
 5. ~~Push the docs commit to `master`?~~ Approved and pushed (`8372699`).
-6. Push ops `b106ab46` and `56154513`, and this plan to `master`?
-   (Recommended: yes; no Cloudflare changes, the site is unchanged.)
+6. ~~Push the ops cleanup and this plan to `master`?~~ Approved and pushed
+   2026-12-13.
