@@ -9,7 +9,7 @@ export default {
     return [...getStaticPaths(), "/404"];
   },
   // Workers static assets answers unknown paths with /404.html and a 404
-  // status ("not_found_handling" in wrangler.jsonc).
+  // status (notFoundHandling in cloudflare.config.ts).
   async buildEnd({ reactRouterConfig }) {
     const client = join(reactRouterConfig.buildDirectory, "client");
     renameSync(join(client, "404", "index.html"), join(client, "404.html"));

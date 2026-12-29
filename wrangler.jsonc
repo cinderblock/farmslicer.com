@@ -1,7 +1,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  // A static site on Workers static assets: no Worker script (no "main"), so
-  // every request is an asset request. Set the name to the site's Worker.
+  // For `bun run preview` and the hosting tests only: serves the build locally
+  // as Workers static assets does. Deploys use cloudflare.config.ts; keep the
+  // settings they share in step.
   "name": "farmslicer-com",
   "compatibility_date": "2026-12-09",
   "assets": {
@@ -13,13 +14,6 @@
     // and /about/ redirects to /about.
     "html_handling": "drop-trailing-slash",
   },
-  // The custom domain is managed in the ops repo, not here. Production is
-  // served only there; branches get workers.dev Preview URLs.
-  "workers_dev": false,
-  "preview_urls": true,
-  // Settings for `wrangler preview` (Workers Builds' preview branches). Empty:
-  // previews serve the same assets as production.
-  "previews": {},
   // `bun run preview`. Wrangler's default port, 8787, is often taken.
   "dev": { "ip": "0.0.0.0", "port": 4173 },
 }

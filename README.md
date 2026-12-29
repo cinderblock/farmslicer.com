@@ -62,7 +62,8 @@ tests/
   home.spec.ts      — E2E tests
   picture.spec.ts   — <Picture> tests
   hosting.spec.ts   — Statuses and headers from `bun run preview`
-wrangler.jsonc      — The Cloudflare Worker that serves the site
+cloudflare.config.ts — The Cloudflare Worker that serves the site
+wrangler.jsonc      — The same Worker, for `bun run preview`
 ```
 
 Facts on the page come from FarmSlicer's README; keep them in step with it.
@@ -89,30 +90,38 @@ logo, can be plain `<img>`s with both). ssg-base's README has the details.
 
 ## Deployment
 
-Cloudflare Workers static assets: `wrangler.jsonc` describes an assets-only
-Worker, `farmslicer-com`, serving `build/client`. Workers Builds (connected in
-the Cloudflare dashboard) builds every push: `master` with `bunx wrangler
-deploy` to production, other branches with `bunx wrangler preview` to a
-`workers.dev` Preview (`<branch>-farmslicer-com.isozilla.workers.dev`). The
-ops repo (`cloudflare/config/projects/farmslicer.yaml`) provisions the empty
-Worker, attaches `farmslicer.com`, and holds the domain's redirects.
+The site runs on Cloudflare Workers static assets and deploys with
+Cloudflare's `cf` CLI. `cloudflare.config.ts` configures the assets-only
+Worker (`farmslicer-com`), and the deploy scripts upload `./build/client`.
+Workers Builds runs on every push: it builds the site, deploys `master` to
+production with `bun run deploy`, and deploys other branches with
+`bun run deploy:preview` to a Preview on `workers.dev`. The ops repo
+(`cloudflare/config/projects/farmslicer.yaml`) provisions the Worker, connects
+Workers Builds, attaches `farmslicer.com`, and holds the domain's redirects.
 
-Preview URLs (`wrangler preview`, in beta) answer unknown paths with a bare
-"Not found" instead of `404.html`, although the Preview's config asks for the
-404 page; production serves it.
+`bun run deploy` passes `--force` because `cf deploy` otherwise refuses to run
+in CI when the Worker was last changed through the API or the dashboard, which
+the ops repo does. It also passes `--no-provision`, so a deploy never creates
+other Cloudflare resources.
 
-`wrangler.jsonc` sets `not_found_handling: "404-page"` (unknown paths get
-`404.html` with a 404), `html_handling: "drop-trailing-slash"` (pages at
-React Router's URLs, `/about` not `/about/`), `workers_dev: false` and
-`preview_urls: true` (production only on the custom domain, which ops manages).
+Edit `cloudflare.config.ts` to change deploy settings. It sets
+`notFoundHandling: "404-page"` so unknown paths return `404.html` with a 404,
+and `htmlHandling: "drop-trailing-slash"` so pages match React Router's URLs
+(`/about`, not `/about/`). It also sets `workersDev: false` and
+`previewUrls: true`, so production is served only on the custom domain, which
+the ops repo manages, while branches still get Preview URLs.
+
+Preview URLs (in beta) answer unknown paths with a bare "Not found" instead of
+`404.html`, even though the config enables the 404 page. Production serves
+`404.html`.
 
 `.github/workflows/ci.yml` only checks formatting, types, tests, and the
 build, and deploys nothing.
 
 ### Preview locally
 
-Serve the build as Workers static assets does, with `wrangler.jsonc` and
-`_headers`:
+`bun run preview` serves the build as Workers static assets does, using
+`wrangler dev` with `wrangler.jsonc` and `public/_headers`:
 
 ```sh
 bun run build
@@ -122,6 +131,10 @@ bun run preview
 It listens on port 4173 on every interface. The `hosting` Playwright project
 (`tests/hosting.spec.ts`) runs against it and checks the 404 status, the
 headers, and the redirects.
+
+`wrangler.jsonc` is only for this and those tests, not for deploys. Keep the
+settings it shares with `cloudflare.config.ts` (the name, compatibility date,
+404 handling, and trailing slashes) in step.
 
 ## Development Tips
 
