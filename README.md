@@ -18,18 +18,19 @@ bun run dev
 
 ## Scripts
 
-| Script              | Description                          |
-| ------------------- | ------------------------------------ |
-| `bun run dev`       | Start dev server                     |
-| `bun run build`     | Build static site and check it       |
-| `bun run preview`   | Serve the build as Workers does      |
-| `bun run deploy`    | Deploy the build to the Worker       |
-| `bun run test`      | Run Playwright tests                 |
-| `bun run test:ui`   | Run tests with Playwright UI         |
-| `bun run fmt`       | Format all files with oxfmt          |
-| `bun run fmt:check` | Check formatting                     |
-| `bun run typecheck` | Type check                           |
-| `bun run icons`     | Render the PNG icons and social card |
+| Script                   | Description                          |
+| ------------------------ | ------------------------------------ |
+| `bun run dev`            | Start dev server                     |
+| `bun run build`          | Build static site and check it       |
+| `bun run preview`        | Serve the build as Workers does      |
+| `bun run deploy`         | Deploy the build to the Worker       |
+| `bun run deploy:preview` | Deploy the build to a Preview        |
+| `bun run test`           | Run Playwright tests                 |
+| `bun run test:ui`        | Run tests with Playwright UI         |
+| `bun run fmt`            | Format all files with oxfmt          |
+| `bun run fmt:check`      | Check formatting                     |
+| `bun run typecheck`      | Type check                           |
+| `bun run icons`          | Render the PNG icons and social card |
 
 ## Project Structure
 
