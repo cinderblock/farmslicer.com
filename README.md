@@ -111,10 +111,6 @@ and `htmlHandling: "drop-trailing-slash"` so pages match React Router's URLs
 `previewUrls: true`, so production is served only on the custom domain, which
 the ops repo manages, while branches still get Preview URLs.
 
-Preview URLs (in beta) answer unknown paths with a bare "Not found" instead of
-`404.html`, even though the config enables the 404 page. Production serves
-`404.html`.
-
 `.github/workflows/ci.yml` only checks formatting, types, tests, and the
 build, and deploys nothing.
 
