@@ -68,15 +68,9 @@ export default function Home() {
             a makerspace, a classroom, or a small print farm.
           </p>
           <div className="actions">
-            {SITE.demoLive ? (
-              <a className="cta" href={SITE.demo}>
-                Try the demo
-              </a>
-            ) : (
-              <span className="cta cta-soon" aria-disabled="true">
-                Demo coming soon
-              </span>
-            )}
+            <a className="cta" href={SITE.demo}>
+              Try the demo
+            </a>
             <a className="cta cta-secondary" href={SITE.repo}>
               Source on GitHub
             </a>

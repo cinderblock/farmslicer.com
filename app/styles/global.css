@@ -143,17 +143,6 @@ a:focus-visible {
   background: var(--color-surface);
 }
 
-.cta-soon {
-  background: transparent;
-  color: var(--color-text-muted);
-  border-color: var(--color-border);
-  cursor: default;
-}
-
-.cta-soon:hover {
-  background: transparent;
-}
-
 .features {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));

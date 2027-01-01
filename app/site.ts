@@ -12,8 +12,6 @@ export const SITE = {
   repo: "https://github.com/cinderblock/FarmSlicer",
   image: "ghcr.io/cinderblock/farmslicer",
   demo: "https://demo.farmslicer.com",
-  /** Flip when demo.farmslicer.com is up: until then the page says it's coming. */
-  demoLive: false,
   license: "AGPL-3.0-or-later",
 } as const;
 

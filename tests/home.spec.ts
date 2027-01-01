@@ -14,6 +14,12 @@ test.describe("Home Page", () => {
     );
   });
 
+  test("links to the demo", async ({ page }) => {
+    await expect(
+      page.getByRole("link", { name: "Try the demo" }),
+    ).toHaveAttribute("href", "https://demo.farmslicer.com");
+  });
+
   test("has a meta description and social cards", async ({ page }) => {
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
       "content",

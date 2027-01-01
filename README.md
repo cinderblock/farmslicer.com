@@ -5,9 +5,11 @@ the open-source, self-hosted slicer and print-farm manager. Static, built
 from [ssg-base](https://github.com/cinderblock/ssg-base): React Router
 (prerendered), Vite, TypeScript, Bun.
 
-`slicer.farm` and `slic3r.farm` redirect here. The public demo is
-`demo.farmslicer.com` (a FarmSlicer instance, not part of this site; the
-home page's demo button turns on with `SITE.demoLive` in `app/site.ts`).
+`slicer.farm` and `slic3r.farm` redirect here. The public demo
+([`demo.farmslicer.com`](https://demo.farmslicer.com)) runs the FarmSlicer web
+app with simulated printers entirely in the browser. It's built and deployed
+from [`web/demo`](https://github.com/cinderblock/FarmSlicer/tree/master/web/demo)
+in the FarmSlicer repo, not here.
 
 ## Getting Started
 
@@ -37,7 +39,7 @@ bun run dev
 ```
 app/
   root.tsx          — HTML shell: icons, theme color
-  site.ts           — Facts the pages share (URLs, tagline, demo switch); pageMeta()
+  site.ts           — Facts the pages share (URLs, tagline); pageMeta()
   images.d.ts       — Types for `?picture` image imports
   routes.ts         — Route definitions
   routes/
